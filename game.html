@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Игра: Шляпа</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="game-header">
+        <div class="header-item"><span id="player-name">Игрок</span></div>
+        <div class="header-item">Уровень: <strong id="level-display" class="text-accent">1</strong></div>
+        <div class="header-item">Очки: <strong id="score-display" class="text-accent">0</strong></div>
+        <div class="header-item">Время: <strong id="timer-display" class="text-accent">60</strong> сек</div>
+    </header>
+
+    <div class="container game-container">
+        <div class="msg" id="game-message"></div>
+        <div class="game-area" id="game-area"></div>
+        
+        <button id="skip-level" class="btn btn-danger">Завершить игру</button>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="main.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

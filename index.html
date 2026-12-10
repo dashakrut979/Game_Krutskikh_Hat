@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Игра "Шляпа"</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container login-container">
+        <h1>Игра <span class="text-accent">Шляпа</span></h1>
+        <p>Проверь свои знания слов и загадок!</p>
+        <p class="text-hint">3 уровня. Время ограничено!</p>
+        
+        <form id="login-form" class="login-form">
+            <input type="text" id="username" class="riddle-input" placeholder="Введи свое имя" required autocomplete="off">
+            <button type="submit" class="btn">Начать</button>
+        </form>
+
+        <div class="quick-start-block">
+            <div class="quick-start-buttons">
+                <button class="btn quick-start-btn" data-level="1">Уровень 1</button>
+                <button class="btn quick-start-btn" data-level="2">Уровень 2</button>
+                <button class="btn quick-start-btn" data-level="3">Уровень 3</button>
+            </div>
+        </div>
+        
+        <div class="rating-link-block">
+            <a href="rating.html" class="link">Посмотреть рейтинг</a>
+        </div>
+    </div>
+    <script src="main.js"></script>
+</body>
+</html>
