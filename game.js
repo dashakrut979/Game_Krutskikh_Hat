@@ -51,7 +51,7 @@ function startLevel(level) {
     stopTimer();
     
     if (level > 3) {
-        finishGame('Вы прошли все уровни! 🎉');
+        finishGame('Вы прошли все уровни!');
         return;
     }
 
@@ -60,7 +60,6 @@ function startLevel(level) {
     state.pairsMatched = 0;
     ui.level.innerText = state.level;
 
-    // --- НОВОЕ: Формируем пул вопросов для текущего уровня ---
     if (level === 1) {
         state.currentPool = [...DATA.syllables].sort(() => 0.5 - Math.random());
     } else if (level === 2) {
@@ -68,9 +67,6 @@ function startLevel(level) {
     } else if (level === 3) {
         state.currentPool = [...DATA.riddles].sort(() => 0.5 - Math.random());
     }
-    // ---------------------------------------------------------
-
-    // ... дальше идет таймер ...
     const timeLimits = { 1: 60, 2: 45, 3: 30 };
     state.timeLeft = timeLimits[level];
     updateTimerDisplay();
@@ -96,7 +92,7 @@ function nextRound() {
         ui.message.className = 'msg success';
         
         if (state.level === 3) {
-            ui.message.innerText = `🏆 Вы прошли все уровни! Игра окончена.`;
+            ui.message.innerText = `Вы прошли все уровни! Игра окончена.`;
             ui.area.innerHTML = '';
             
             setTimeout(() => {
@@ -129,12 +125,11 @@ function generateQuestion(level) {
 
 function generateSyllableTask() {
     const item = state.currentPool[state.round - 1]; 
-    if (!item) return; // Защита от ошибок
+    if (!item) return;
 
     state.currentQuestion = item;
     state.currentAnswer = [];
 
-    // 1. Контейнер для 3-х картинок
     const imagesContainer = document.createElement('div');
     imagesContainer.style.display = 'flex';
     imagesContainer.style.justifyContent = 'center';
@@ -153,14 +148,12 @@ function generateSyllableTask() {
     });
     ui.area.appendChild(imagesContainer);
 
-    // 2. Текст-подсказка
     const desc = document.createElement('div');
     desc.className = 'criteria-box';
     desc.style.textAlign = 'center';
     desc.innerText = `Что объединяет эти картинки? Собери ответ из слогов:`;
     ui.area.appendChild(desc);
 
-    // 3. Слоты для ответа
     const slots = document.createElement('div');
     slots.className = 'answer-slots';
     slots.id = 'slots';
@@ -171,14 +164,9 @@ function generateSyllableTask() {
     });
     ui.area.appendChild(slots);
 
-    // 4. Кнопки со слогами (Правильные + Обманки)
     const container = document.createElement('div');
     container.className = 'syllables-container';
-    
-    // Объединяем правильные слоги и обманки
     const allParts = [...item.parts, ...item.fakeParts];
-    
-    // Перемешиваем
     const shuffled = allParts.sort(() => 0.5 - Math.random());
     
     shuffled.forEach(part => {
@@ -187,8 +175,6 @@ function generateSyllableTask() {
         btn.innerText = part;
         btn.onclick = () => {
             if (state.isGameOver) return;
-            
-            // Если слотов больше, чем введено
             if (state.currentAnswer.length < item.parts.length) {
                 state.currentAnswer.push(part);
                 const slot = document.querySelectorAll('.slot')[state.currentAnswer.length - 1];
@@ -196,9 +182,7 @@ function generateSyllableTask() {
                 slot.classList.add('pop-anim');
                 btn.disabled = true;
 
-                // Если все слоты заполнены
                 if (state.currentAnswer.length === item.parts.length) {
-                    // Сравниваем получившееся слово с правильным ответом
                     if (state.currentAnswer.join('') === item.answer) {
                         addScore(100);
                         ui.message.className = 'msg success';
@@ -212,7 +196,6 @@ function generateSyllableTask() {
                         addScore(-50);
                         ui.message.className = 'msg error';
                         ui.message.innerText = 'Неправильно! Штраф -50 очков.';
-                        // Сброс через 1.5 секунды
                         setTimeout(() => {
                             state.currentAnswer = [];
                             document.querySelectorAll('.slot').forEach(s => s.innerText = '');
@@ -229,11 +212,8 @@ function generateSyllableTask() {
 }
 
 function generateLineTask() {
-    // Берем 4 пары из пула, начиная с текущего раунда
     const startIndex = (state.round - 1) * 4;
     const roundPairs = state.currentPool.slice(startIndex, startIndex + 4);
-    
-    // Если вдруг пар осталось меньше 4 (на последнем раунде), берем сколько есть
     const totalPairs = roundPairs.length; 
     
     state.currentQuestion = roundPairs;
@@ -287,7 +267,6 @@ function generateLineTask() {
                 state.pairsMatched++;
                 addScore(50);
 
-                // ВОТ ЗДЕСЬ ИСПРАВЛЕНИЕ: сравниваем с реальным количеством пар в этом раунде
                 if (state.pairsMatched === totalPairs) {
                     setTimeout(() => nextRound(), 500);
                 }
