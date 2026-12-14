@@ -1,54 +1,14 @@
 const DATA = {
     syllables: [
-        { 
-            answer: 'Животные', 
-            parts: ['Жи', 'вот', 'ны', 'е'], 
-            images: ['images/cat.jpg', 'images/dog.jpg', 'images/parrot.jpg'],
-            fakeParts: ['Цве', 'ты', 'Ме', 'бель'] 
-        },
-        { 
-            answer: 'Транспорт', 
-            parts: ['Транс', 'порт'], 
-            images: ['images/car.jpg', 'images/bus.jpg', 'images/plane.jpg'],
-            fakeParts: ['О', 'бувь', 'Иг', 'руш', 'ки'] 
-        },
-        { 
-            answer: 'Одежда', 
-            parts: ['О', 'деж', 'да'], 
-            images: ['images/shirt.jpg', 'images/pants.jpg', 'images/hat.jpg'],
-            fakeParts: ['Ме', 'бель', 'Цве', 'ты'] 
-        },
-        { 
-            answer: 'Мебель', 
-            parts: ['Ме', 'бель'], 
-            images: ['images/sofa.jpg', 'images/table.jpg', 'images/chair.jpg'],
-            fakeParts: ['По', 'су', 'да', 'Иг', 'руш', 'ки'] 
-        },
-        { 
-            answer: 'Физкультура', 
-            parts: ['Физ', 'куль', 'ту', 'ра'], 
-            images: ['images/ball.jpg', 'images/racket.jpg', 'images/hoop.jpg'],
-            fakeParts: ['Жи', 'вот', 'Цве', 'ты'] 
-        },
-        { 
-            answer: 'Игрушки', 
-            parts: ['Иг', 'руш', 'ки'], 
-            images: ['images/doll.jpg', 'images/car.jpg', 'images/ball.jpg'],
-            fakeParts: ['Транс', 'порт', 'Ме', 'бель'] 
-        },
-        { 
-            answer: 'Цветы', 
-            parts: ['Цве', 'ты'], 
-            images: ['images/rose.jpg', 'images/tulip.jpg', 'images/daisy.jpg'],
-            fakeParts: ['Жи', 'вот', 'О', 'деж', 'да'] 
-        },
-        { 
-            answer: 'Птицы', 
-            parts: ['Пти', 'цы'], 
-            images: ['images/parrot.jpg', 'images/owl.jpg', 'images/duck.jpg'],
-            fakeParts: ['Жи', 'вот', 'О', 'деж', 'да'] 
-        }
+        { answer: 'Животные', parts: ['Жи', 'вот', 'ны', 'е'], images: ['images/cat.jpg', 'images/dog.jpg', 'images/parrot.jpg'], fakeParts: ['Рас', 'те', 'ния', 'Ме', 'бель', 'Ав', 'то'] },
+        { answer: 'Транспорт', parts: ['Транс', 'порт'], images: ['images/car.jpg', 'images/bus.jpg', 'images/plane.jpg'], fakeParts: ['О', 'бувь', 'Е', 'да', 'Иг', 'руш', 'ки'] },
+        { answer: 'Одежда', parts: ['О', 'деж', 'да'], images: ['images/shirt.jpg', 'images/pants.jpg', 'images/hat.jpg'], fakeParts: ['Ме', 'бель', 'По', 'су', 'да', 'Цве', 'ты'] },
+        { answer: 'Мебель', parts: ['Ме', 'бель'], images: ['images/sofa.jpg', 'images/table.jpg', 'images/chair.jpg'], fakeParts: ['Тех', 'ни', 'ка', 'По', 'су', 'да', 'Иг', 'руш', 'ки'] },
+        { answer: 'Игрушки', parts: ['Иг', 'руш', 'ки'], images: ['images/doll.jpg', 'images/car.jpg', 'images/ball.jpg'], fakeParts: ['Транс', 'порт', 'Ме', 'бель', 'По', 'су', 'да'] },
+        { answer: 'Цветы', parts: ['Цве', 'ты'], images: ['images/rose.jpg', 'images/tulip.jpg', 'images/daisy.jpg'], fakeParts: ['Жи', 'вот', 'ны', 'Ме', 'бель', 'О', 'деж', 'да'] },
+        { answer: 'Птицы', parts: ['Пти', 'цы'], images: ['images/parrot.jpg', 'images/owl.jpg', 'images/duck.jpg'], fakeParts: ['Жи', 'вот', 'ны', 'Транс', 'порт', 'О', 'деж', 'да'] }
     ],
+    
     pairs: [
         { word: 'Компьютер', def: 'Устройство для работы' },
         { word: 'Мышь', def: 'Управляет курсором' },
@@ -66,16 +26,57 @@ const DATA = {
         { word: 'Проектор', def: 'Показывает на стене' },
         { word: 'Сканер', def: 'Оцифровывает документы' }
     ],
+
     riddles: [
-        { text: 'Не портной, а всю жизнь с иголками ходит.', answer: 'Ёж' },
-        { text: 'Без рук, без ног, а рисовать умеет.', answer: 'Мороз' },
-        { text: 'Над бабушкиной избушкой висит хлеба краюшка.', answer: 'Месяц' },
-        { text: 'Течет, течет, да не вытечет.', answer: 'Река' },
-        { text: 'Сидит дед, во сто шуб одет.', answer: 'Лук' },
-        { text: 'Красна девица сидит в темнице.', answer: 'Морковь' },
-        { text: 'Зимой беленький, а летом серенький.', answer: 'Заяц' },
-        { text: 'Два конца, два кольца, посредине гвоздик.', answer: 'Ножницы' },
-        { text: 'Сто одежек и все без застежек.', answer: 'Капуста' },
-        { text: 'В воде купался, а сухой остался.', answer: 'Гусь' }
+        { 
+            textParts: ['Не портной,', 'а всю жизнь', 'с иголками', 'ходит.'], 
+            answer: 'Ёж',
+            hint: 'Колючий зверь'
+        },
+        { 
+            textParts: ['Без рук,', 'без ног,', 'а рисовать', 'умеет.'], 
+            answer: 'Мороз',
+            hint: 'Зимняя погода'
+        },
+        { 
+            textParts: ['Красна девица', 'сидит', 'в темнице,', 'а коса', 'на улице.'], 
+            answer: 'Морковь',
+            hint: 'Оранжевый овощ'
+        },
+        { 
+            textParts: ['Течет,', 'течет —', 'не вытечет,', 'бежит,', 'бежит —', 'не выбежит.'], 
+            answer: 'Река',
+            hint: 'Вода в природе'
+        },
+        { 
+        textParts: ['Над бабушкиной', 'избушкой', 'висит', 'хлеба краюшка.'], 
+        answer: 'Месяц',
+        hint: 'Висит на небе ночью'
+        },
+        { 
+            textParts: ['Зимой', 'беленький,', 'а летом', 'серенький.'], 
+            answer: 'Заяц',
+            hint: 'Лесной житель, меняет шубку'
+        },
+        { 
+            textParts: ['Два конца,', 'два кольца,', 'посредине', 'гвоздик.'], 
+            answer: 'Ножницы',
+            hint: 'Инструмент для шитья'
+        },
+        { 
+            textParts: ['Сто одежек', 'и все', 'без застежек.'], 
+            answer: 'Капуста',
+            hint: 'Овощ, в котором много листьев'
+        },
+        { 
+            textParts: ['В воде', 'купался,', 'а сухой', 'остался.'], 
+            answer: 'Гусь',
+            hint: 'Птица, которая не мокнет в воде'
+        },
+        { 
+            textParts: ['Сидит дед,', 'во сто шуб', 'одет.', 'Кто его', 'раздевает,', 'тот слезы', 'проливает.'], 
+            answer: 'Лук',
+            hint: 'Овощ, от которого плачут'
+        }
     ]
 };
