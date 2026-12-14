@@ -8,26 +8,31 @@
 </head>
 <body>
     <div class="container login-container">
+         <div class="new-year-banner">
+            В честь приближающегося Нового года в игре появляются ёлочки! Поймайте их во время игры, чтобы получить бонусные очки.
+        </div>
         <h1>Игра <span class="text-accent">Шляпа</span></h1>
         <p>Проверь свои знания слов и загадок!</p>
-        <p class="text-hint">3 уровня. Время ограничено!</p>
-        
-        <form id="login-form" class="login-form">
-            <input type="text" id="username" class="riddle-input" placeholder="Введи свое имя" required autocomplete="off">
-            <button type="submit" class="btn">Начать</button>
-        </form>
 
-        <div class="quick-start-block">
-            <div class="quick-start-buttons">
-                <button class="btn quick-start-btn" data-level="1">Уровень 1</button>
-                <button class="btn quick-start-btn" data-level="2">Уровень 2</button>
-                <button class="btn quick-start-btn" data-level="3">Уровень 3</button>
-            </div>
+        <div class="input-wrapper">
+            <input type="text" id="username" class="riddle-input" placeholder="Введи свое имя" required autocomplete="off">
         </div>
-        
-        <div class="rating-link-block">
-            <a href="rating.html" class="link">Посмотреть рейтинг</a>
+
+        <div class="menu-3d-wrapper">
+            <main class="menu-3d">
+                <button class="btn-3d" id="btn-start"><span>Начать игру</span></button>
+                
+                <button class="btn-3d" id="btn-levels"><span>Выбрать уровень</span></button>
+                <div class="level-dropdown" id="level-dropdown">
+                    <button class="btn-3d level-btn" data-level="1"><span>Уровень 1</span></button>
+                    <button class="btn-3d level-btn" data-level="2"><span>Уровень 2</span></button>
+                    <button class="btn-3d level-btn" data-level="3"><span>Уровень 3</span></button>
+                </div>
+
+                <button class="btn-3d" onclick="window.location.href='rating.html'"><span>Рейтинг</span></button>
+            </main>
         </div>
+
     </div>
     <script src="main.js"></script>
 </body>
