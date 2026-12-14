@@ -131,7 +131,6 @@ function generateSyllableTask() {
     imagesContainer.style.width = '100%';
     imagesContainer.style.height = '200px';
     imagesContainer.style.marginBottom = '20px';
-    imagesContainer.style.borderBottom = '2px dashed rgba(34, 197, 94, 0.5)';
     ui.area.appendChild(imagesContainer);
 
         item.images.forEach((imgSrc, index) => {
