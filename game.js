@@ -10,8 +10,11 @@ let state = {
     currentPool: [],
     isGameOver: false,
     activeLine: null,
-    lines: []
+    lines: [],
+    matches: 0
 };
+
+let isPaused = false;
 
 const ui = {
     name: document.getElementById('player-name'),
@@ -20,7 +23,8 @@ const ui = {
     timer: document.getElementById('timer-display'),
     area: document.getElementById('game-area'),
     message: document.getElementById('game-message'),
-    skipBtn: document.getElementById('skip-level')
+    skipBtn: document.getElementById('skip-level'),
+    pauseBtn: document.getElementById('btn-pause')
 };
 
 window.onload = () => {
@@ -29,14 +33,75 @@ window.onload = () => {
     state.level = startLvl;
     state.score = 0;
     state.isGameOver = false;
+    isPaused = false;
     ui.score.innerText = state.score;
     
     ui.skipBtn.onclick = () => {
         if (!state.isGameOver) finishGame('Вы завершили игру досрочно');
     };
     
+    if (ui.pauseBtn) ui.pauseBtn.onclick = togglePause;
+
+    document.querySelectorAll('.level-jump').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            if (isPaused) togglePause();
+            const level = parseInt(e.target.dataset.level);
+            if (confirm(`Перейти на уровень ${level}? Текущий прогресс уровня сбросится.`)) {
+                stopTimer();
+                state.isGameOver = false;
+                state.score = 0;
+                ui.score.innerText = state.score;
+                startLevel(level);
+            }
+        });
+    });
+    
     startLevel(startLvl);
 };
+
+function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function togglePause() {
+    if (state.isGameOver) return;
+    isPaused = !isPaused;
+    const btn = document.getElementById('btn-pause');
+    
+    if (isPaused) {
+        stopTimer();
+        btn.innerText = '▶ Продолжить';
+        const overlay = document.createElement('div');
+        overlay.className = 'pause-overlay';
+        overlay.id = 'pause-overlay';
+        overlay.innerHTML = '<h2>Пауза</h2>';
+        const resumeBtn = document.createElement('button');
+        resumeBtn.className = 'btn';
+        resumeBtn.innerText = 'Продолжить';
+        resumeBtn.onclick = togglePause;
+        overlay.appendChild(resumeBtn);
+        document.body.appendChild(overlay);
+    } else {
+        btn.innerText = '⏸ Пауза';
+        const overlay = document.getElementById('pause-overlay');
+        if (overlay) overlay.remove();
+        if (!state.isGameOver) {
+            state.timerId = setInterval(() => {
+                if (state.isGameOver || isPaused) return;
+                state.timeLeft--;
+                updateTimerDisplay();
+                if (state.timeLeft <= 0) {
+                    stopTimer();
+                    finishGame('Время вышло!');
+                }
+            }, 1000);
+        }
+    }
+}
 
 function stopTimer() {
     if (state.timerId) {
@@ -58,16 +123,16 @@ function startLevel(level) {
     state.round = 0;
     ui.level.innerText = state.level;
 
-    if (level === 1) state.currentPool = [...DATA.syllables].sort(() => 0.5 - Math.random());
-    else if (level === 2) state.currentPool = [...DATA.pairs].sort(() => 0.5 - Math.random());
-    else if (level === 3) state.currentPool = [...DATA.riddles].sort(() => 0.5 - Math.random());
+    if (level === 1) state.currentPool = shuffleArray([...DATA.syllables]);
+    else if (level === 2) state.currentPool = shuffleArray([...DATA.pairs]);
+    else if (level === 3) state.currentPool = shuffleArray([...DATA.riddles]);
 
     const timeLimits = { 1: 120, 2: 120, 3: 120 };
     state.timeLeft = timeLimits[level];
     updateTimerDisplay();
 
     state.timerId = setInterval(() => {
-        if (state.isGameOver) return;
+        if (state.isGameOver || isPaused) return;
         state.timeLeft--;
         updateTimerDisplay();
         if (state.timeLeft <= 0) {
@@ -75,6 +140,7 @@ function startLevel(level) {
             finishGame('Время вышло!');
         }
     }, 1000);
+
     if (window.treeTimeout) clearTimeout(window.treeTimeout);
     scheduleNextTree();
 
@@ -133,49 +199,113 @@ function generateSyllableTask() {
     imagesContainer.style.marginBottom = '20px';
     ui.area.appendChild(imagesContainer);
 
-        item.images.forEach((imgSrc, index) => {
+    item.images.forEach((imgSrc, index) => {
         const img = document.createElement('img');
         img.src = imgSrc;
-        img.className = 'chaos-img';
+        img.className = 'chaos-img hidden';
         const randomTop = Math.floor(Math.random() * 80); 
         const randomLeft = 10 + (index * 25) + Math.floor(Math.random() * 15); 
-        const randomRotation = Math.floor(Math.random() * 360); 
+        let currentRotation = Math.floor(Math.random() * 360); 
         
         img.style.position = 'absolute';
         img.style.top = `${randomTop}px`;
         img.style.left = `${randomLeft}%`;
-        img.style.transform = `rotate(${randomRotation}deg)`;
-        img.draggable = true;
-        img.addEventListener('dragstart', (e) => {
-            e.dataTransfer.setData('text/plain', index);
-        });
-        img.onclick = () => {
-            if (state.isGameOver) return;
-            const currentRotation = parseInt(img.style.transform.replace('rotate(', '').replace('deg)', '')) || 0;
-            img.style.transform = `rotate(${currentRotation + 90}deg)`;
+        img.style.transform = `rotate(${currentRotation}deg)`;
+
+        img.onmousedown = (e) => {
+            if (state.isGameOver || isPaused) return;
+            e.preventDefault();
+
+            const rect = img.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            if (img.classList.contains('hidden')) {
+                let lastX = e.clientX;
+                let lastY = e.clientY;
+                let shakeCount = 0;
+
+                const onShakeMove = (moveEvent) => {
+                    if (state.isGameOver || isPaused) return;
+                    const dx = Math.abs(moveEvent.clientX - lastX);
+                    const dy = Math.abs(moveEvent.clientY - lastY);
+                    lastX = moveEvent.clientX;
+                    lastY = moveEvent.clientY;
+
+                    if (dx > 10 || dy > 10) {
+                        shakeCount++;
+                        const offsetX = (Math.random() * 40 - 10);
+                        const offsetY = (Math.random() * 20 - 10);
+                        img.style.transform = `rotate(${currentRotation}deg) translate(${offsetX}px, ${offsetY}px)`;
+
+                        if (shakeCount >= 20) {
+                            img.classList.remove('hidden');
+                            img.classList.add('revealed');
+                            img.style.transform = `rotate(${currentRotation}deg)`;
+                            img.classList.add('pop-anim');
+                            addScore(10);
+                            document.removeEventListener('mousemove', onShakeMove);
+                            document.removeEventListener('mouseup', onShakeUp);
+                            setTimeout(() => img.classList.remove('pop-anim'), 300);
+                        }
+                    }
+                };
+
+                const onShakeUp = () => {
+                    document.removeEventListener('mousemove', onShakeMove);
+                    document.removeEventListener('mouseup', onShakeUp);
+                    img.style.transform = `rotate(${currentRotation}deg)`;
+                };
+
+                document.addEventListener('mousemove', onShakeMove);
+                document.addEventListener('mouseup', onShakeUp);
+                return;
+            }
+            if (img.classList.contains('revealed')) {
+                let lastAngle = Math.atan2(e.clientY - centerY, e.clientX - centerX) * 180 / Math.PI;
+                let totalRotation = 0;
+
+                const onRotateMove = (moveEvent) => {
+                    if (state.isGameOver || isPaused) return;
+
+                    const angle = Math.atan2(moveEvent.clientY - centerY, moveEvent.clientX - centerX) * 180 / Math.PI;
+                    let delta = angle - lastAngle;
+
+                    if (delta > 180) delta -= 360;
+                    if (delta < -180) delta += 360;
+
+                    lastAngle = angle;
+                    totalRotation += delta;
+
+                    const newRotation = currentRotation + totalRotation;
+                    img.style.transform = `rotate(${newRotation}deg)`;
+                };
+
+                const onRotateUp = () => {
+                    document.removeEventListener('mousemove', onRotateMove);
+                    document.removeEventListener('mouseup', onRotateUp);
+                    currentRotation += totalRotation;
+                    const normalized = ((currentRotation % 360) + 360) % 360;
+                    if (normalized < 20 || normalized > 340) {
+                        img.style.transition = 'transform 0.3s ease';
+                        img.style.transform = 'rotate(0deg)';
+                        currentRotation = 0;
+                        addScore(10);
+                        setTimeout(() => img.style.transition = '', 300);
+                    }
+                };
+
+                document.addEventListener('mousemove', onRotateMove);
+                document.addEventListener('mouseup', onRotateUp);
+            }
         };
-        
+
         imagesContainer.appendChild(img);
     });
-    imagesContainer.addEventListener('dragover', (e) => e.preventDefault());
-    imagesContainer.addEventListener('drop', (e) => {
-        e.preventDefault();
-        if (state.isGameOver) return;
-        const index = e.dataTransfer.getData('text/plain');
-        if (index !== null) {
-            const img = imagesContainer.children[index];
-            if (img) {
-                const rect = imagesContainer.getBoundingClientRect();
-                img.style.left = `${e.clientX - rect.left - 40}px`;
-                img.style.top = `${e.clientY - rect.top - 40}px`;
-            }
-        }
-    });
-
 
     const desc = document.createElement('div');
     desc.className = 'criteria-box';
-    desc.innerText = `Наведи порядок! Кликни по картинкам, чтобы выпрямить их. Затем собери ответ из слогов:`;
+    desc.innerText = `Потряси картинки мышкой, чтобы они проявились! Затем покрути их, чтобы выровнять. Собери ответ из слогов:`;
     ui.area.appendChild(desc);
 
     const slots = document.createElement('div');
@@ -191,14 +321,14 @@ function generateSyllableTask() {
     const container = document.createElement('div');
     container.className = 'syllables-container';
     const allParts = [...item.parts, ...item.fakeParts];
-    const shuffled = allParts.sort(() => 0.5 - Math.random());
+    const shuffled = shuffleArray(allParts);
     
     shuffled.forEach(part => {
         const btn = document.createElement('button');
         btn.className = 'syllable-btn';
         btn.innerText = part;
         btn.onclick = () => {
-            if (state.isGameOver) return;
+            if (state.isGameOver || isPaused) return;
             if (state.currentAnswer.length < item.parts.length) {
                 state.currentAnswer.push(part);
                 const slot = document.querySelectorAll('.slot')[state.currentAnswer.length - 1];
@@ -231,8 +361,6 @@ function generateSyllableTask() {
     });
     ui.area.appendChild(container);
 }
-
-
 function generateLineTask() {
     const roundPairs = state.currentPool.slice((state.round - 1) * 4, (state.round - 1) * 4 + 4);
     if (roundPairs.length === 0) return;
@@ -301,7 +429,7 @@ function generateLineTask() {
         div.style.transform = `rotate(${rotate}deg)`;
 
         div.onmousedown = (e) => {
-            if (state.isGameOver || el.type !== 'word' || div.classList.contains('matched-node-2')) return;
+            if (state.isGameOver || isPaused || el.type !== 'word' || div.classList.contains('matched-node-2')) return;
             
             const boardRect = board.getBoundingClientRect();
             const startX = e.clientX - boardRect.left;
@@ -372,78 +500,77 @@ function generateLineTask() {
     ui.area.appendChild(wrapper);
 }
 
-function drawLine(startEl, endEl) {
-    const svg = document.getElementById('lines-svg');
-    const board = document.querySelector('.chaos-board-2');
-    if (!svg || !board) return;
-
-    const boardRect = board.getBoundingClientRect();
-    const startRect = startEl.getBoundingClientRect();
-    const endRect = endEl.getBoundingClientRect();
-    const x1 = startRect.left + startRect.width / 2 - boardRect.left;
-    const y1 = startRect.top + startRect.height / 2 - boardRect.top;
-    const x2 = endRect.left + endRect.width / 2 - boardRect.left;
-    const y2 = endRect.top + endRect.height / 2 - boardRect.top;
-
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    line.setAttribute('x1', x1);
-    line.setAttribute('y1', y1);
-    line.setAttribute('x2', x2);
-    line.setAttribute('y2', y2);
-    line.setAttribute('stroke', '#22c55e');
-    line.setAttribute('stroke-width', '4');
-    line.setAttribute('stroke-linecap', 'round');
-    
-    const length = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
-    line.style.strokeDasharray = length;
-    line.style.strokeDashoffset = length;
-    line.style.animation = 'drawLine 0.4s ease forwards';
-
-    svg.appendChild(line);
-}
-
 function generateRiddleTask() {
     const item = state.currentPool[state.round - 1];
     state.currentQuestion = item;
 
     const desc = document.createElement('div');
     desc.className = 'criteria-box';
-    desc.innerText = `Собери загадку из кусочков (кликни по ним в правильном порядке), а затем впиши отгадку:`;
+    desc.innerText = `Перетащи кусочки в правильном порядке, затем впиши отгадку.`;
     ui.area.appendChild(desc);
 
-    const assembled = document.createElement('div');
-    assembled.className = 'assembled-riddle';
-    assembled.id = 'assembled';
-    ui.area.appendChild(assembled);
+    const dropZone = document.createElement('div');
+    dropZone.className = 'assembled-riddle';
+    dropZone.innerText = 'Перетащи сюда кусочки в правильном порядке...';
+    ui.area.appendChild(dropZone);
+
+    dropZone.addEventListener('dragover', (e) => e.preventDefault());
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        if (state.isGameOver || isPaused) return;
+        
+        const pieceIndex = parseInt(e.dataTransfer.getData('text/plain'));
+        const piece = item.textParts[pieceIndex];
+        const currentPieces = dropZone.querySelectorAll('span').length;
+        
+        if (pieceIndex === currentPieces) {
+            if (currentPieces === 0) dropZone.innerText = '';
+            const span = document.createElement('span');
+            span.innerText = piece + ' ';
+            span.className = 'pop-anim';
+            dropZone.appendChild(span);
+            addScore(20);
+            
+            const dragged = document.querySelector(`.riddle-piece[data-index="${pieceIndex}"]`);
+            if (dragged) dragged.remove();
+            
+            if (dropZone.querySelectorAll('span').length === item.textParts.length) {
+                showRiddleAnswerInput(item);
+            }
+        } else {
+            addScore(-10);
+            const dragged = document.querySelector(`.riddle-piece[data-index="${pieceIndex}"]`);
+            if (dragged) {
+                dragged.classList.add('shake-anim');
+                setTimeout(() => dragged.classList.remove('shake-anim'), 500);
+            }
+        }
+    });
+
     const piecesContainer = document.createElement('div');
     piecesContainer.className = 'pieces-container';
-    const shuffledParts = [...item.textParts].sort(() => 0.5 - Math.random());
-    
-    shuffledParts.forEach((part, index) => {
-        const btn = document.createElement('button');
+
+    let shuffledParts = shuffleArray([...item.textParts]);
+    if (shuffledParts.every((p, i) => p === item.textParts[i])) {
+        shuffledParts = shuffleArray([...item.textParts]);
+    }
+
+    shuffledParts.forEach((part) => {
+        const btn = document.createElement('div');
         btn.className = 'riddle-piece';
         btn.innerText = part;
-        btn.dataset.originalIndex = item.textParts.indexOf(part);
+        btn.draggable = true;
+        btn.dataset.index = item.textParts.indexOf(part);
+        btn.style.setProperty('--rot', `${Math.random() * 10 - 5}deg`);
         
-        btn.onclick = () => {
-            if (state.isGameOver) return;
-            const currentPieces = assembled.children.length;
-            if (parseInt(btn.dataset.originalIndex) === currentPieces) {
-                btn.remove();
-                const span = document.createElement('span');
-                span.innerText = part + ' ';
-                span.className = 'pop-anim';
-                assembled.appendChild(span);
-                addScore(20);
-
-                if (assembled.children.length === item.textParts.length) {
-                    showRiddleAnswerInput(item);
-                }
-            } else {
-                addScore(-10);
-                btn.classList.add('shake-anim');
-                setTimeout(() => btn.classList.remove('shake-anim'), 500);
-            }
+        btn.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', btn.dataset.index);
+        });
+        
+        btn.ondblclick = () => {
+            if (state.isGameOver || isPaused) return;
+            btn.classList.add('shake-anim');
+            setTimeout(() => btn.classList.remove('shake-anim'), 500);
         };
         
         piecesContainer.appendChild(btn);
@@ -461,7 +588,6 @@ function showRiddleAnswerInput(item) {
     input.type = 'text';
     input.className = 'riddle-input';
     input.placeholder = 'Введи отгадку...';
-    input.id = 'riddle-input';
 
     const btn = document.createElement('button');
     btn.className = 'btn';
@@ -473,14 +599,14 @@ function showRiddleAnswerInput(item) {
     hintBtn.innerText = 'Подсказка (-20)';
     hintBtn.style.marginLeft = '10px';
     hintBtn.onclick = () => {
-        if (state.isGameOver) return;
+        if (state.isGameOver || isPaused) return;
         hintBtn.disabled = true;
         hintBtn.innerText = `Подсказка: ${item.hint}`;
         addScore(-20);
     };
 
     const checkAnswer = () => {
-        if (state.isGameOver) return;
+        if (state.isGameOver || isPaused) return;
         const val = input.value.trim().toLowerCase();
         if (!val) return;
 
@@ -613,7 +739,7 @@ function spawnRandomAnimal() {
         e.stopPropagation();
         if (state.isGameOver) return;
         addScore(20);
-        animal.style.animation = 'treeSpinOut 0.6s ease-in forwards';
+        animal.style.animation = 'treeSpinOut 0.6s ease in forwards';
         setTimeout(() => animal.remove(), 600);
     };
 
